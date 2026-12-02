@@ -3,7 +3,6 @@ package com.niu.rabbitmq.api.returnd;
 import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.Connection;
 import com.rabbitmq.client.ConnectionFactory;
-import com.rabbitmq.client.QueueingConsumer;
 
 import java.io.IOException;
 import java.util.concurrent.TimeoutException;
@@ -35,15 +34,10 @@ public class Consumer {
 
         channel.queueBind(queueName, exchangeName, routingKey);
 
-        QueueingConsumer consumer = new QueueingConsumer(channel);
-        channel.basicConsume(queueName, true, consumer);
-
-
-        while (true) {
-            QueueingConsumer.Delivery delivery = consumer.nextDelivery();
+        channel.basicConsume(queueName, true, (consumerTag, delivery) -> {
             byte[] body = delivery.getBody();
 
             System.out.println("消费: " + new String(body));
-        }
+        }, consumerTag -> { });
     }
 }

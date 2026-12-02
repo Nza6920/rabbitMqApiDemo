@@ -3,7 +3,6 @@ package com.niu.rabbitmq.api.exchange.fanout;
 import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.Connection;
 import com.rabbitmq.client.ConnectionFactory;
-import com.rabbitmq.client.QueueingConsumer;
 
 import java.io.IOException;
 import java.util.concurrent.TimeoutException;
@@ -49,15 +48,10 @@ public class Consumer4FanoutExchange {
         // 3.建立一个绑定关系
         channel.queueBind(queueName, exchangeName, routingKey);
 
-        // 4.监听队列
-        QueueingConsumer consumer = new QueueingConsumer(channel);
-        channel.basicConsume(queueName, true, consumer);
-
-        while (true) {
-            QueueingConsumer.Delivery delivery = consumer.nextDelivery();
+        channel.basicConsume(queueName, true, (consumerTag, delivery) -> {
             String msg = new String(delivery.getBody());
             System.out.println("接收: " + msg);
-        }
+        }, consumerTag -> { });
 
     }
 }
