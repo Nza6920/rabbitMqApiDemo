@@ -28,22 +28,12 @@ public class Consumer {
         String queueName = "test001";
         channel.queueDeclare(queueName, true, false, false, null);
 
-        // 5.创建消费者
-        QueueingConsumer queueingConsumer = new QueueingConsumer(channel);
-
-        // 6.设置channel
-        channel.basicConsume(queueName, true, queueingConsumer);
-
-        // 7.获取消息
-        while (true) {
-
-            QueueingConsumer.Delivery delivery = queueingConsumer.nextDelivery();
-
+        channel.basicConsume(queueName, true, (consumerTag, delivery) -> {
             String msg = new String(delivery.getBody());
             System.out.println("消费端: " + msg);
 
             Envelope envelope = delivery.getEnvelope();
 //            envelope.getDeliveryTag()
-        }
+        }, consumerTag -> { });
     }
 }

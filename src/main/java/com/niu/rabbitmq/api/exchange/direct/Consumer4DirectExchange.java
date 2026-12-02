@@ -3,7 +3,6 @@ package com.niu.rabbitmq.api.exchange.direct;
 import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.Connection;
 import com.rabbitmq.client.ConnectionFactory;
-import com.rabbitmq.client.QueueingConsumer;
 
 import java.io.IOException;
 import java.util.concurrent.TimeoutException;
@@ -44,15 +43,10 @@ public class Consumer4DirectExchange {
         // 建立一个绑定关系
         channel.queueBind(queueName, exchangeName, routingKey);
 
-        // 是否持久化消息
-        QueueingConsumer consumer = new QueueingConsumer(channel);
-        channel.basicConsume(queueName, true, consumer);
-
-        while (true) {
-            QueueingConsumer.Delivery delivery = consumer.nextDelivery();
+        channel.basicConsume(queueName, true, (consumerTag, delivery) -> {
             String msg = new String(delivery.getBody());
             System.out.println("接收: " + msg);
-        }
+        }, consumerTag -> { });
 
     }
 }

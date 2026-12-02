@@ -3,7 +3,6 @@ package com.niu.rabbitmq.api.message;
 import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.Connection;
 import com.rabbitmq.client.ConnectionFactory;
-import com.rabbitmq.client.QueueingConsumer;
 
 import java.util.Map;
 
@@ -34,17 +33,7 @@ public class Consumer {
 
         channel.queueDeclare(queueName, true, false, false, null);
 
-        // 5.创建消费者
-        QueueingConsumer queueingConsumer = new QueueingConsumer(channel);
-
-        // 6.设置channel
-        channel.basicConsume(queueName, true, queueingConsumer);
-
-        // 7.获取消息
-        while (true) {
-
-            QueueingConsumer.Delivery delivery = queueingConsumer.nextDelivery();
-
+        channel.basicConsume(queueName, true, (consumerTag, delivery) -> {
             String msg = new String(delivery.getBody());
             System.out.println("消费端: " + msg);
 
@@ -54,6 +43,6 @@ public class Consumer {
             System.out.println("get headers");
             System.out.println(headers.get("my1"));
             System.out.println(headers.get("my2"));
-        }
+        }, consumerTag -> { });
     }
 }
